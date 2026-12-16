@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#090d19">
+    <meta name="description" content="URBAN NIGHTSCAPE, peta interaktif aktivitas hiburan malam di Jakarta Selatan.">
+    <title>URBAN NIGHTSCAPE — Pemetaan Persebaran Aktivitas Hiburan Malam di Jakarta Selatan</title>
+    <link rel="preconnect" href="https://unpkg.com">
+    <link rel="preconnect" href="https://server.arcgisonline.com">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css">
+    <link rel="stylesheet" href="src/styles.css">
+    <script defer src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script defer src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
+    <script defer src="src/data-part-1.js"></script>
+    <script defer src="src/data-part-2.js"></script>
+    <script defer src="src/app.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="#" aria-label="URBAN NIGHTSCAPE beranda">
+          <span class="brand-mark"><span></span><span></span><span></span></span>
+          <span class="brand-name">URBAN <b>NIGHTSCAPE</b></span>
+        </a>
+        
+        <div class="topbar-right">
+          
+          <button class="mobile-menu" id="mobileMenu" type="button" aria-label="Buka panel" aria-expanded="false"><span></span><span></span></button>
+        </div>
+      </header>
+
+      <main class="workspace">
+        <aside class="sidebar" id="sidebar">
+          <div class="sidebar-scroll">
+            <section class="intro">
+              
+              <h1>Urban<br><em>Nightscape</em></h1>
+              <p class="research-title">Pemetaan Persebaran dan Pola Spasial Aktivitas Hiburan Malam di Jakarta Selatan</p>
+              
+            </section>
+
+            <section class="search-section">
+              <label class="section-label" for="searchInput">PENCARIAN</label>
+              <div class="search-box">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.8" cy="10.8" r="6.6"></circle><path d="m16 16 4.2 4.2"></path></svg>
+                <input id="searchInput" type="search" placeholder="Nama venue atau kecamatan..." autocomplete="off" aria-label="Cari tempat atau kecamatan">
+                <kbd>↵</kbd>
+              </div>
+              <div class="search-results" id="searchResults" hidden></div>
+            </section>
+
+            <section class="filter-section">
+              <div class="section-heading"><label class="section-label">KATEGORI</label><button class="text-button" id="resetFilters" type="button">RESET</button></div>
+              <div class="category-list" id="categoryList"></div>
+              
+            </section>
+
+            <section class="layer-section">
+              <div class="section-heading"><div class="section-label">LAYER PETA</div></div>
+              <div class="layer-list">
+                <label class="layer-row"><input type="checkbox" id="toggleVenues" checked><span class="checkmark"></span><span class="layer-symbol point-symbol"></span><span class="layer-copy"><b>Lokasi hiburan malam</b><small id="venueLayerCount">Memuat…</small></span><span class="layer-type">POINT</span></label>
+                <label class="layer-row"><input type="checkbox" id="toggleRoads" checked><span class="checkmark"></span><span class="layer-symbol line-symbol"></span><span class="layer-copy"><b>Jaringan jalan</b><small>Jakarta Selatan</small></span><span class="layer-type">LINE</span></label>
+                <label class="layer-row"><input type="checkbox" id="toggleDistricts" checked><span class="checkmark"></span><span class="layer-symbol polygon-symbol"></span><span class="layer-copy"><b>Batas kecamatan</b><small>10 kecamatan</small></span><span class="layer-type">POLYGON</span></label>
+              </div>
+              <div class="legend">
+                <div class="legend-title">LEGENDA</div>
+                <div><span class="legend-point"></span> Venue hiburan malam</div>
+                <div><span class="legend-line"></span> Jaringan jalan</div>
+                <div><span class="legend-boundary"></span> Batas administrasi</div>
+              </div>
+            </section>
+
+            <section class="stats-section">
+              <div class="section-heading"><div class="section-label">RINGKASAN SPASIAL</div></div>
+              <div class="stat-total"><strong id="visibleCount">—</strong><span>lokasi terlihat</span></div>
+              <div class="stats-list" id="categoryStats"></div>
+              <div class="district-card">
+                <div class="district-card-head"><span>KONSENTRASI LOKASI</span><span>KECAMATAN</span></div>
+                <div id="districtStats" class="district-list"><span class="tiny-muted">Memuat statistik…</span></div>
+              </div>
+            </section>
+
+            <section class="data-note">
+              <p><b>Sumber data</b><br>Lokasi: OpenStreetMap. Jalan dan batas kecamatan: DPMPTSP DKI Jakarta. Inventaris lokasi mengikuti kelengkapan data sumber.</p>
+            </section>
+            
+          </div>
+        </aside>
+
+        <section class="map-stage" aria-label="Peta interaktif Jakarta Selatan">
+          <div id="map" class="map"></div>
+          <div class="map-topline">
+            <div class="map-breadcrumb"><strong>JAKARTA SELATAN</strong></div>
+            <div class="map-top-actions">
+              <div class="basemap-wrap"><select id="basemapSelect" aria-label="Pilih basemap"><option value="dark">Esri Dark Gray</option><option value="light">Esri Streets</option></select></div>
+              <button class="icon-button" id="locateButton" type="button" title="Lokasi saya" aria-label="Tampilkan lokasi saya"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7"></circle><circle cx="12" cy="12" r="2"></circle><path d="M12 2v3m0 14v3M2 12h3m14 0h3"></path></svg></button>
+              <button class="icon-button" id="resetView" type="button" title="Kembali ke cakupan" aria-label="Kembali ke cakupan peta"><svg viewBox="0 0 24 24"><path d="M4 10a8 8 0 1 1 .8 5.4M4 4v6h6"></path><path d="M12 8v4l3 2"></path></svg></button>
+            </div>
+          </div>
+
+          <div class="map-tools">
+            <div class="map-tools-head">PENGUKURAN</div>
+            <div class="tool-buttons">
+              <button class="tool-button" id="measureDistance" type="button" aria-pressed="false"><span class="tool-icon ruler-icon">↔</span><span>Jarak</span></button>
+              <button class="tool-button" id="measureArea" type="button" aria-pressed="false"><span class="tool-icon area-icon">⬡</span><span>Luas</span></button>
+            </div>
+            <div class="measure-readout" id="measureReadout" hidden>
+              <span id="measureLabel">Klik peta untuk mulai mengukur</span>
+              <strong id="measureValue">0</strong>
+              <div><button id="finishMeasure" type="button">SELESAI</button><button id="clearMeasure" type="button">HAPUS</button></div>
+            </div>
+          </div>
+
+          <div class="map-coordinates" id="mapCoordinates"><span id="zoomReadout">ZOOM 12</span></div>
+          <div class="map-loading" id="mapLoading"><span class="loading-ring"></span><span>MENYIAPKAN LAYER</span></div>
+          <div class="map-error" id="mapError" hidden></div>
+
+        </section>
+      </main>
+    </div>
+  </body>
+</html>
